@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Estudiantes')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='estudiantes'"></nav>
+
+<main class="main-content">
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div class="page-header">
+        <h2>👨‍🎓 Estudiantes</h2>
+        <p class="page-subtitle" th:text="${#lists.size(estudiantes)} + ' estudiante(s) encontrado(s)'"></p>
+    </div>
+
+    <div class="toolbar">
+        <form th:action="@{/estudiantes}" method="get" class="search-form">
+            <input type="text" name="buscar" placeholder="Buscar por nombre o apellido…"
+                   th:value="${buscar}" class="search-input">
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+            <a th:if="${buscar}" th:href="@{/estudiantes}" class="btn btn-ghost">Limpiar</a>
+        </form>
+        <a th:href="@{/estudiantes/nuevo}" sec:authorize="hasRole('ADMIN')"
+           class="btn btn-primary">+ Nuevo estudiante</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(estudiantes)}" class="empty-state">
+        <p>📭 No se encontraron estudiantes.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(estudiantes)}" class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th><th>Nombre</th><th>Email</th><th>RUT</th><th>Estado</th><th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e, s : ${estudiantes}"
+                    th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                    <td th:text="${e.id}"></td>
+                    <td class="td-titulo" th:text="${e.nombreCompleto}"></td>
+                    <td th:text="${e.email}"></td>
+                    <td th:text="${e.rut}"></td>
+                    <td>
+                        <span th:if="${e.activo}"    class="badge badge-disponible">Activo</span>
+                        <span th:unless="${e.activo}" class="badge badge-prestado">Inactivo</span>
+                    </td>
+                    <td class="td-actions">
+                        <a th:href="@{'/estudiantes/' + ${e.id}}" class="btn btn-sm btn-ghost">Ver</a>
+                        <a th:href="@{'/estudiantes/' + ${e.id} + '/editar'}"
+                           sec:authorize="hasRole('ADMIN')" class="btn btn-sm btn-secondary">Editar</a>
+                        <form th:action="@{'/estudiantes/' + ${e.id} + '/eliminar'}" method="post"
+                              style="display:inline" sec:authorize="hasRole('ADMIN')"
+                              onsubmit="return confirm('¿Desactivar este estudiante?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Desactivar</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

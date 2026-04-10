@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Perfil de estudiante')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='estudiantes'"></nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <h2>👤 <span th:text="${estudiante.nombreCompleto}"></span></h2>
+        <p class="page-subtitle" th:text="${estudiante.email}"></p>
+    </div>
+
+    <!-- Info general -->
+    <div class="detail-card">
+        <div class="detail-row"><span class="detail-label">RUT</span><span th:text="${estudiante.rut ?: '—'}"></span></div>
+        <div class="detail-row"><span class="detail-label">Estado</span>
+            <span th:if="${estudiante.activo}"    class="badge badge-disponible">Activo</span>
+            <span th:unless="${estudiante.activo}" class="badge badge-prestado">Inactivo</span>
+        </div>
+        <div class="detail-row"><span class="detail-label">Promedio general</span>
+            <strong th:text="${promedio} + ' pts'"></strong>
+        </div>
+    </div>
+
+    <!-- Cursos inscritos -->
+    <div class="dashboard-section">
+        <h3>📚 Cursos inscritos (<span th:text="${#lists.size(inscripciones)}"></span>)</h3>
+        <div th:if="${#lists.isEmpty(inscripciones)}" class="empty-state"><p>Sin inscripciones.</p></div>
+        <div th:unless="${#lists.isEmpty(inscripciones)}" class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Curso</th><th>Créditos</th><th>Fecha inscripción</th></tr></thead>
+                <tbody>
+                    <tr th:each="i : ${inscripciones}">
+                        <td class="td-titulo">
+                            <a th:href="@{'/cursos/' + ${i.curso.id}}" th:text="${i.curso.nombre}"></a>
+                        </td>
+                        <td th:text="${i.curso.creditos}"></td>
+                        <td th:text="${i.fechaInscripcion}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Notas -->
+    <div class="dashboard-section">
+        <h3>📝 Historial de notas (<span th:text="${#lists.size(notas)}"></span>)</h3>
+        <div th:if="${#lists.isEmpty(notas)}" class="empty-state"><p>Sin notas registradas.</p></div>
+        <div th:unless="${#lists.isEmpty(notas)}" class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Evaluación</th><th>Curso</th><th>Nota</th><th>%</th><th>Fecha</th></tr></thead>
+                <tbody>
+                    <tr th:each="n, s : ${notas}"
+                        th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                        <td th:text="${n.evaluacion.titulo}"></td>
+                        <td th:text="${n.evaluacion.curso.nombre}"></td>
+                        <td><strong th:text="${n.nota}"></strong></td>
+                        <td>
+                            <span th:text="${#numbers.formatDecimal(n.porcentaje,1,1)} + '%'"
+                                  th:classappend="${n.porcentaje >= 60} ? 'badge badge-disponible' : 'badge badge-prestado'"></span>
+                        </td>
+                        <td th:text="${n.fecha}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a th:href="@{/estudiantes}" class="btn btn-ghost">← Volver</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

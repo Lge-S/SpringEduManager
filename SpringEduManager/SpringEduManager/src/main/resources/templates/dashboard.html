@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='dashboard'"></nav>
+
+<main class="main-content">
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div class="page-header">
+        <h2>📊 Panel de control</h2>
+        <p class="page-subtitle">Bienvenido/a, <strong sec:authentication="name">usuario</strong></p>
+    </div>
+
+    <!-- Tarjetas de estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalEstudiantes}">0</span>
+                <span class="stat-label">Estudiantes activos</span>
+            </div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-icon">📚</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalCursos}">0</span>
+                <span class="stat-label">Cursos activos</span>
+            </div>
+        </div>
+        <div class="stat-card stat-amber">
+            <div class="stat-icon">📝</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalNotas}">0</span>
+                <span class="stat-label">Notas registradas</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones rápidas -->
+    <div class="quick-actions">
+        <h3>Acciones rápidas</h3>
+        <div class="action-grid">
+            <a th:href="@{/estudiantes}" class="action-card">
+                <span>👨‍🎓</span><span>Ver estudiantes</span>
+            </a>
+            <a th:href="@{/cursos}" class="action-card">
+                <span>📚</span><span>Ver cursos</span>
+            </a>
+            <a th:href="@{/estudiantes/nuevo}" sec:authorize="hasRole('ADMIN')"
+               class="action-card action-card-admin">
+                <span>➕</span><span>Nuevo estudiante</span>
+            </a>
+            <a th:href="@{/cursos/nuevo}" sec:authorize="hasRole('ADMIN')"
+               class="action-card action-card-admin">
+                <span>➕</span><span>Nuevo curso</span>
+            </a>
+            <a th:href="@{/h2-console}" sec:authorize="hasRole('ADMIN')"
+               class="action-card action-card-dev" target="_blank">
+                <span>🗄</span><span>Consola H2</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Resumen cursos -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h3>Cursos disponibles</h3>
+            <a th:href="@{/cursos}" class="btn btn-ghost btn-sm">Ver todos →</a>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Curso</th><th>Créditos</th><th>Estudiantes</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c, s : ${cursos}" th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                        <td class="td-titulo" th:text="${c.nombre}"></td>
+                        <td><span class="badge badge-info" th:text="${c.creditos} + ' cr.'"></span></td>
+                        <td th:text="${c.totalInscritos}"></td>
+                        <td><a th:href="@{'/cursos/' + ${c.id}}" class="btn btn-sm btn-ghost">Ver →</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

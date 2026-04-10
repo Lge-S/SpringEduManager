@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${modoEdicion} ? 'Editar estudiante' : 'Nuevo estudiante')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='estudiantes'"></nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <h2 th:text="${modoEdicion} ? '✏️ Editar estudiante' : '➕ Nuevo estudiante'"></h2>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-panel">
+        <form th:action="@{/estudiantes/guardar}" method="post" th:object="${estudiante}">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre *</label>
+                    <input type="text" th:field="*{nombre}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('nombre')}"
+                          th:errors="*{nombre}"></span>
+                </div>
+                <div class="form-group">
+                    <label>Apellido *</label>
+                    <input type="text" th:field="*{apellido}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('apellido')}"
+                          th:errors="*{apellido}"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" th:field="*{email}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}"
+                          th:errors="*{email}"></span>
+                </div>
+                <div class="form-group">
+                    <label>RUT</label>
+                    <input type="text" th:field="*{rut}" placeholder="12.345.678-9">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"
+                        th:text="${modoEdicion} ? 'Guardar cambios' : 'Registrar estudiante'"></button>
+                <a th:href="@{/estudiantes}" class="btn btn-ghost">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

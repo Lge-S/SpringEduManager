@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Detalle del curso')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='cursos'"></nav>
+
+<main class="main-content">
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div class="page-header">
+        <h2>📚 <span th:text="${curso.nombre}"></span></h2>
+        <p class="page-subtitle" th:text="${curso.descripcion}"></p>
+    </div>
+
+    <!-- Info del curso -->
+    <div class="detail-card">
+        <div class="detail-row">
+            <span class="detail-label">Créditos</span>
+            <span class="badge badge-info" th:text="${curso.creditos} + ' créditos'"></span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Estado</span>
+            <span th:if="${curso.activo}"    class="badge badge-disponible">Activo</span>
+            <span th:unless="${curso.activo}" class="badge badge-prestado">Inactivo</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Total inscritos</span>
+            <strong th:text="${#lists.size(inscripciones)}"></strong>
+        </div>
+    </div>
+
+    <!-- Formulario inscripción (solo ADMIN) -->
+    <div sec:authorize="hasRole('ADMIN')" class="form-panel">
+        <h3>Inscribir estudiante</h3>
+        <form th:action="@{'/cursos/' + ${curso.id} + '/inscribir'}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ID del estudiante</label>
+                    <input type="number" name="estudianteId" placeholder="Ej: 1" min="1" required>
+                </div>
+                <div class="form-actions" style="align-self:flex-end">
+                    <button type="submit" class="btn btn-primary">Inscribir</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Estudiantes inscritos -->
+    <div class="dashboard-section">
+        <h3>👨‍🎓 Estudiantes inscritos (<span th:text="${#lists.size(inscripciones)}"></span>)</h3>
+        <div th:if="${#lists.isEmpty(inscripciones)}" class="empty-state">
+            <p>Sin estudiantes inscritos en este curso.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(inscripciones)}" class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Nombre</th><th>Email</th><th>Fecha inscripción</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="i, s : ${inscripciones}"
+                        th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                        <td class="td-titulo" th:text="${i.estudiante.nombreCompleto}"></td>
+                        <td th:text="${i.estudiante.email}"></td>
+                        <td th:text="${i.fechaInscripcion}"></td>
+                        <td>
+                            <a th:href="@{'/estudiantes/' + ${i.estudiante.id}}"
+                               class="btn btn-sm btn-ghost">Ver perfil →</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Evaluaciones del curso -->
+    <div class="dashboard-section">
+        <h3>📝 Evaluaciones (<span th:text="${#lists.size(evaluaciones)}"></span>)</h3>
+        <div th:if="${#lists.isEmpty(evaluaciones)}" class="empty-state">
+            <p>Sin evaluaciones registradas para este curso.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(evaluaciones)}" class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Título</th><th>Descripción</th><th>Puntaje máx.</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ev, s : ${evaluaciones}"
+                        th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                        <td class="td-titulo" th:text="${ev.titulo}"></td>
+                        <td th:text="${ev.descripcion}"></td>
+                        <td th:text="${ev.puntajeMaximo} + ' pts'"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a th:href="@{/cursos}" class="btn btn-ghost">← Volver a cursos</a>
+        <a th:href="@{'/cursos/' + ${curso.id} + '/editar'}"
+           sec:authorize="hasRole('ADMIN')" class="btn btn-secondary">✏️ Editar curso</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

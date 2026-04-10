@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Cursos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}" th:with="activePage='cursos'"></nav>
+
+<main class="main-content">
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div class="page-header">
+        <h2>📚 Catálogo de cursos</h2>
+        <p class="page-subtitle" th:text="${#lists.size(cursos)} + ' curso(s) activo(s)'"></p>
+    </div>
+
+    <div class="toolbar">
+        <a th:href="@{/cursos/nuevo}" sec:authorize="hasRole('ADMIN')"
+           class="btn btn-primary">+ Nuevo curso</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cursos)}" class="empty-state">
+        <p>📭 No hay cursos activos.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(cursos)}" class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>#</th><th>Nombre</th><th>Descripción</th><th>Créditos</th><th>Inscritos</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="c, s : ${cursos}"
+                    th:classappend="${s.index % 2 == 0} ? 'row-par' : 'row-impar'">
+                    <td th:text="${c.id}"></td>
+                    <td class="td-titulo" th:text="${c.nombre}"></td>
+                    <td class="td-desc" th:text="${c.descripcion}"></td>
+                    <td><span class="badge badge-info" th:text="${c.creditos} + ' cr.'"></span></td>
+                    <td th:text="${c.totalInscritos}"></td>
+                    <td class="td-actions">
+                        <a th:href="@{'/cursos/' + ${c.id}}" class="btn btn-sm btn-ghost">Ver</a>
+                        <a th:href="@{'/cursos/' + ${c.id} + '/editar'}"
+                           sec:authorize="hasRole('ADMIN')" class="btn btn-sm btn-secondary">Editar</a>
+                        <form th:action="@{'/cursos/' + ${c.id} + '/eliminar'}" method="post"
+                              style="display:inline" sec:authorize="hasRole('ADMIN')"
+                              onsubmit="return confirm('¿Desactivar este curso?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Desactivar</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ══════════════════════════════════════════════════════════
+     Fragmento: head (meta + CSS)
+══════════════════════════════════════════════════════════ -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' — SpringEduManager'">SpringEduManager</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<!-- ══════════════════════════════════════════════════════════
+     Fragmento: navbar
+══════════════════════════════════════════════════════════ -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">🎓</span>
+        <a th:href="@{/dashboard}" class="nav-title">SpringEduManager</a>
+    </div>
+
+    <div class="nav-links">
+        <a th:href="@{/dashboard}"    th:classappend="${activePage == 'dashboard'   ? ' active' : ''}">Inicio</a>
+        <a th:href="@{/estudiantes}"  th:classappend="${activePage == 'estudiantes' ? ' active' : ''}">Estudiantes</a>
+        <a th:href="@{/cursos}"       th:classappend="${activePage == 'cursos'       ? ' active' : ''}">Cursos</a>
+    </div>
+
+    <div class="nav-user">
+        <span class="user-badge" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+        <span class="user-badge user-badge-user" sec:authorize="hasRole('USER')">USER</span>
+        <span sec:authentication="name">usuario</span>
+        <a th:href="@{/logout}" class="btn-logout">Salir</a>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     Fragmento: alertas flash
+══════════════════════════════════════════════════════════ -->
+<div th:fragment="alertas">
+    <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     Fragmento: footer
+══════════════════════════════════════════════════════════ -->
+<footer th:fragment="footer" class="footer">
+    <p>© 2024 UNTEC Bootcamp — SpringEduManager v1.0 — Módulo 6: Spring Framework</p>
+</footer>
+
+</html>
